@@ -55,6 +55,7 @@
 #include "model.h"
 #include "statistics.h"
 #include "thread.h"
+#include "general.param.h"
 
 /**************************************************************************************/
 /* Macros */
@@ -695,6 +696,13 @@ static inline void dcache_cacheline_miss(Op* op, Addr line_addr) {
 
       if (!op->off_path) {
         STAT_EVENT(op->proc_id, DCACHE_MISS);
+      if (!FULL_WARMUP || warmup_dump_done[op->proc_id]) {
+	 static FILE* dc_log = NULL;
+	if (!dc_log)
+	  dc_log = file_tag_fopen(OUTPUT_DIR, "dcache_miss_trace", "w");
+	if (dc_log)
+	  fprintf(dc_log, "%llx %llx\n", (unsigned long long)op->inst->addr, (unsigned long long)op->oracle_info.va);
+	}
         STAT_EVENT(op->proc_id, DCACHE_MISS_ONPATH);
         STAT_EVENT(op->proc_id, DCACHE_MISS_LD_ONPATH);
         op->oracle_info.dcmiss = TRUE;
