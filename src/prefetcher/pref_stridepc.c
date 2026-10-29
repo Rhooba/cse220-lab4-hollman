@@ -228,8 +228,10 @@ void pref_stridepc_train(Pref_StridePC* stridepc_hwp, uns8 proc_id, Addr lineAdd
       }
     } else {
       // stride has changed... CSE220 LAB4B: trust it a little less, retrain only when trust is gone
-      if (entry->confidence > 0)
-        entry->confidence--;
+      if (entry->confidence > PREF_STRIDEPC_CONF_DEC)
+        entry->confidence -= PREF_STRIDEPC_CONF_DEC;
+      else
+        entry->confidence = 0;  // CSE220 LAB4B: never step below the floor
       if (entry->confidence == 0) {
         entry->trained = FALSE;
         entry->train_num = 1;
