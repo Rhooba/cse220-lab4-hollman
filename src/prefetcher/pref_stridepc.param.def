@@ -61,3 +61,8 @@ DEF_PARAM(pref_stridepc_useloadaddr       , PREF_STRIDEPC_USELOADADDR     , Flag
 DEF_PARAM(pref_stridepc_trainnum          , PREF_STRIDEPC_TRAINNUM        , uns    , uns       , 2           ,      ) 
 
 DEF_PARAM(pref_stridepc_startdis          , PREF_STRIDEPC_STARTDIS        , uns    , uns       , 4           ,      ) 
+// CSE220 LAB4B: confidence a newly trained entry starts with, and the minimum confidence needed to prefetch
+DEF_PARAM(pref_stridepc_conf_start        , PREF_STRIDEPC_CONF_START      , uns    , uns       , 1           ,      )
+DEF_PARAM(pref_stridepc_conf_thresh       , PREF_STRIDEPC_CONF_THRESH     , uns    , uns       , 2           ,      )
+// CSE220 LAB4B: when on, send 1 prefetch below full confidence and the full degree only at confidence 3
+DEF_PARAM(pref_stridepc_conf_degree       , PREF_STRIDEPC_CONF_DEGREE     , Flag   , Flag      , FALSE       ,      )
