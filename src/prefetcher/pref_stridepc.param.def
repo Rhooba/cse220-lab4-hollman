@@ -66,5 +66,5 @@ DEF_PARAM(pref_stridepc_conf_start        , PREF_STRIDEPC_CONF_START      , uns 
 DEF_PARAM(pref_stridepc_conf_thresh       , PREF_STRIDEPC_CONF_THRESH     , uns    , uns       , 2           ,      )
 // CSE220 LAB4B: when on, send 1 prefetch below full confidence and the full degree only at confidence 3
 DEF_PARAM(pref_stridepc_conf_degree       , PREF_STRIDEPC_CONF_DEGREE     , Flag   , Flag      , FALSE       ,      )
-// CSE220 LAB4B: how much confidence a mismatch takes away (1 = symmetric with the climb)
-DEF_PARAM(pref_stridepc_conf_dec          , PREF_STRIDEPC_CONF_DEC        , uns    , uns       , 1           ,      )
+// CSE220 LAB4B: how much confidence a mismatch takes away. default 3 drops straight to 0 and retrains, same as the original stridepc (1 = symmetric with the climb)
+DEF_PARAM(pref_stridepc_conf_dec          , PREF_STRIDEPC_CONF_DEC        , uns    , uns       , 3           ,      )
