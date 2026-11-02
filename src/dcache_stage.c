@@ -55,7 +55,7 @@
 #include "model.h"
 #include "statistics.h"
 #include "thread.h"
-#include "general.param.h"
+#include "general.param.h"  // CSE220 LAB4: needed for hook OUTPUT_DIR, FULL_WARMUP
 
 /**************************************************************************************/
 /* Macros */
@@ -696,13 +696,18 @@ static inline void dcache_cacheline_miss(Op* op, Addr line_addr) {
 
       if (!op->off_path) {
         STAT_EVENT(op->proc_id, DCACHE_MISS);
-      if (!FULL_WARMUP || warmup_dump_done[op->proc_id]) {
-	 static FILE* dc_log = NULL;
-	if (!dc_log)
-	  dc_log = file_tag_fopen(OUTPUT_DIR, "dcache_miss_trace", "w");
-	if (dc_log)
-	  fprintf(dc_log, "%llx %llx\n", (unsigned long long)op->inst->addr, (unsigned long long)op->oracle_info.va);
-	}
+        /* CSE220 LAB4 HOOK (begin)
+           Skips warmup: cache starts cold, so warmup misses would make the trace misleading.
+           Logs PC and address of every on-path DCACHE load miss to dcache_miss_trace.out (Lab 4 Part A tables). */
+        if (!FULL_WARMUP || warmup_dump_done[op->proc_id]) {
+          static FILE* dc_log = NULL;
+          if (!dc_log)
+            dc_log = file_tag_fopen(OUTPUT_DIR, "dcache_miss_trace", "w");
+          if (dc_log)
+            fprintf(dc_log, "%llx %llx\n", (unsigned long long)op->inst->addr,
+                    (unsigned long long)op->oracle_info.va);
+        }
+        /* CSE220 LAB4 HOOK (end) */
         STAT_EVENT(op->proc_id, DCACHE_MISS_ONPATH);
         STAT_EVENT(op->proc_id, DCACHE_MISS_LD_ONPATH);
         op->oracle_info.dcmiss = TRUE;

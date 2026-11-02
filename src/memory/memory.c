@@ -43,7 +43,7 @@
 #include "debug/memview.h"
 
 #include "core.param.h"
-#include "general.param.h"  // CSE220 LAB4: for OUTPUT_DIR, FULL_WARMUP
+#include "general.param.h"  // CSE220 LAB4: needed for hook OUTPUT_DIR, FULL_WARMUP
 #include "memory.param.h"
 #include "prefetcher//stream.param.h"
 #include "prefetcher/pref.param.h"
@@ -1317,15 +1317,20 @@ static Flag mem_process_mlc_miss_access(Mem_Req* req, Addr* line_addr, MLC_Data*
 
     if ((req->type == MRT_DFETCH) || (req->type == MRT_DSTORE) || (req->type == MRT_IFETCH)) {
       STAT_EVENT(req->proc_id, MLC_MISS);
-      /* CSE220 LAB4 HOOK (begin) */
-      if (req->type == MRT_DFETCH && !req->off_path &&
+      /* CSE220 LAB4 HOOK (begin)
+         MLC hook: skips warmup, same reason as the DCACHE hook.
+         Logs PC and line address of every on-path data-load MLC miss to mlc_miss_trace.out (Lab 4 Part A tables).
+         Line addresses: one entry per 64-byte line, so a next-line step is +64. */
+      if (req->type == MRT_DFETCH &&
+          !req->off_path &&  // skip wrong-path loads after a branch misprediction; Scarab does not filter here
           (!FULL_WARMUP || warmup_dump_done[req->proc_id])) {
         static FILE* mlc_log = NULL;
         if (!mlc_log)
           mlc_log = file_tag_fopen(OUTPUT_DIR, "mlc_miss_trace", "w");
         if (mlc_log)
-          fprintf(mlc_log, "%llx %llx\n", (unsigned long long)req->loadPC,
-                  (unsigned long long)req->addr);
+          fprintf(mlc_log, "%llx %llx\n",
+                  (unsigned long long)req->loadPC,  // load's PC, which Scarab copies onto the request when it's created
+                  (unsigned long long)req->addr);   // line address, low 6 bits cleared for MLC
       }
       /* CSE220 LAB4 HOOK (end) */
       STAT_EVENT(req->proc_id, CORE_MLC_MISS);

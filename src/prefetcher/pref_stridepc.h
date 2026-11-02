@@ -43,7 +43,7 @@ typedef struct StridePC_Table_Entry_Struct {
   Counter train_num;
   Counter pref_sent;
   Counter last_access;  // for lru
-  Counter confidence;   // CSE220 LAB4B: 2-bit saturating confidence in the stride (0 to 3)
+  Counter confidence;   // CSE220 LAB4B: confidence in the stride, min 0 to max 3. behaves like a 2-bit counter in hardware
 } StridePC_Table_Entry;
 
 typedef struct Pref_StridePC_Struct {

@@ -167,7 +167,7 @@ void pref_stridepc_train(Pref_StridePC* stridepc_hwp, uns8 proc_id, Addr lineAdd
     stridepc_hwp->stride_table[idx].stride = 0;
     stridepc_hwp->stride_table[idx].train_num = 0;
     stridepc_hwp->stride_table[idx].pref_sent = 0;
-    stridepc_hwp->stride_table[idx].confidence = 0;  // CSE220 LAB4B: new cook starts untrusted
+    stridepc_hwp->stride_table[idx].confidence = 0;  // CSE220 LAB4B: confidence. new entry, no stride learned yet, so confidence starts 0
     stridepc_hwp->stride_table[idx].last_addr = (PREF_STRIDEPC_USELOADADDR ? lineAddr : lineIndex);
     stridepc_hwp->stride_table[idx].load_addr = loadPC;
     stridepc_hwp->stride_table[idx].last_access = cycle_count;
@@ -193,7 +193,9 @@ void pref_stridepc_train(Pref_StridePC* stridepc_hwp, uns8 proc_id, Addr lineAdd
       entry->start_index = (PREF_STRIDEPC_USELOADADDR ? lineAddr : lineIndex);
       entry->pref_last_index = entry->start_index + (PREF_STRIDEPC_STARTDIS * entry->stride);
       entry->pref_sent = 0;
-      entry->confidence = PREF_STRIDEPC_CONF_START;  // CSE220 LAB4B
+      // CSE220 LAB4B: stride trained after same stride repeats twice. confidence set to start value (default 1).
+      // no prefetch yet, waits for threshold
+      entry->confidence = PREF_STRIDEPC_CONF_START;
     }
   } else {
     Addr pref_index;
@@ -211,23 +213,24 @@ void pref_stridepc_train(Pref_StridePC* stridepc_hwp, uns8 proc_id, Addr lineAdd
       uns degree = PREF_STRIDEPC_DEGREE;
       if (PREF_STRIDEPC_CONF_DEGREE && entry->confidence < 3)
         degree = 1;  // CSE220 LAB4B: fetch less while trust is still building
-      if (entry->confidence >= PREF_STRIDEPC_CONF_THRESH)
-      for (ii = 0; (ii < degree && entry->pref_sent < PREF_STRIDEPC_DISTANCE); ii++, entry->pref_sent++) {
-        pref_index = entry->pref_last_index + entry->stride;
+      if (entry->confidence >= PREF_STRIDEPC_CONF_THRESH) {
+        for (ii = 0; (ii < degree && entry->pref_sent < PREF_STRIDEPC_DISTANCE); ii++, entry->pref_sent++) {
+          pref_index = entry->pref_last_index + entry->stride;
 
-        ASSERT(proc_id, proc_id == (pref_index >> (58 - LOG2(DCACHE_LINE_SIZE))));
+          ASSERT(proc_id, proc_id == (pref_index >> (58 - LOG2(DCACHE_LINE_SIZE))));
 
-        if (!pref_addto_dest_req_queue(
-                proc_id, stridepc_hwp->type,
-                (PREF_STRIDEPC_USELOADADDR ? (pref_index >> LOG2(DCACHE_LINE_SIZE)) : pref_index),
-                stridepc_hwp->hwp_info->id))  // FIXME
-          break;
+          if (!pref_addto_dest_req_queue(
+                  proc_id, stridepc_hwp->type,
+                  (PREF_STRIDEPC_USELOADADDR ? (pref_index >> LOG2(DCACHE_LINE_SIZE)) : pref_index),
+                  stridepc_hwp->hwp_info->id))  // FIXME
+            break;
 
-        // q is full
-        entry->pref_last_index = pref_index;
+          // q is full
+          entry->pref_last_index = pref_index;
+        }
       }
     } else {
-      // stride has changed... CSE220 LAB4B: trust it a little less, retrain only when trust is gone
+      // stride has changed... CSE220 LAB4B: confidence drops. forgets stride and retrains only when confidence hits 0 (forgiveness)
       if (entry->confidence > PREF_STRIDEPC_CONF_DEC)
         entry->confidence -= PREF_STRIDEPC_CONF_DEC;
       else
