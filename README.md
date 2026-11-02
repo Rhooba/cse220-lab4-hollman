@@ -1,3 +1,19 @@
+# CSE 220 Lab 4: Prefetching Lab
+
+Whitney Hollman, UC Santa Cruz, Fall 2026
+
+Scarab (litz-lab/scarab, commit 63fc7eb) with my Lab 4 changes on top.
+
+- **Part A:** load-miss logging hooks in `dcache_stage.c` and `memory.c`.
+- **Part B:** a confidence counter for the stride prefetcher (`pref_stridepc.c`, `.h`, `.param.def`). By default it behaves like the original.
+- **Final design:** stride prefetchers at the DCACHE and MLC with 256-entry tables. +3.51% geomean IPC across 20 workloads. Reproduce with `lab4exp.json`.
+
+AI tools were used in this project, consistent with the CSE 220 course policy.
+
+---
+
+*Scarab's original README follows.*
+
 # Scarab Quick Start Guide
 Install:
 1. Install exact PIN version ([PIN 3.15](https://www.intel.com/content/www/us/en/developer/articles/tool/pin-a-binary-instrumentation-tool-downloads.html))
